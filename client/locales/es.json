@@ -307,5 +307,10 @@
     "close": "Cerrar",
     "empty": "No hay espacios de trabajo para archivar en este proyecto.",
     "noMatches": "Ningún espacio de trabajo coincide con el filtro."
+  },
+  "shortcuts": {
+    "jumpSlot": "Ir al espacio de trabajo {{index}}",
+    "previous": "Espacio de trabajo anterior",
+    "next": "Siguiente espacio de trabajo"
   }
 }

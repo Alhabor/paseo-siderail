@@ -307,5 +307,10 @@
     "close": "Fechar",
     "empty": "Nenhum workspace para arquivar neste projeto.",
     "noMatches": "Nenhum workspace corresponde ao filtro."
+  },
+  "shortcuts": {
+    "jumpSlot": "Ir para o workspace {{index}}",
+    "previous": "Workspace anterior",
+    "next": "Próximo workspace"
   }
 }

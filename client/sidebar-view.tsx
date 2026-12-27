@@ -55,6 +55,7 @@ import { WorkspaceActionsModal } from "./workspace-actions";
 import { WorkspaceDescriptorFeed } from "./workspace-descriptors";
 import { closeAgentLists } from "./workspace-agents";
 import { WorkspaceRow } from "./workspace-row";
+import { useSidebarShortcuts } from "./shortcuts";
 import { SearchBox } from "./search-box";
 import { type JumpTracker, JumpPills, useJumpToRow } from "./jump-to-active";
 import { useSectionReveal } from "./reveal";
@@ -1164,6 +1165,73 @@ export function SidebarPlusView({ active, navigation, theme }: PluginSidebarView
     return <View key={key}>{content}</View>;
   };
   const allProjects = useProjects();
+  /** Workspaces currently visible in the sidebar, top to bottom, deduplicated by key. */
+  const visibleWorkspaces = useMemo(() => {
+    const ordered: WorkspaceRef[] = [];
+    const seen = new Set<string>();
+    const push = (items: readonly WorkspaceRef[]) => {
+      for (const reference of items) {
+        if (seen.has(reference.key)) continue;
+        seen.add(reference.key);
+        ordered.push(reference);
+      }
+    };
+    const pushProject = (project: (typeof projects)[number]) => {
+      const key = String(project.key);
+      if (isCollapsed("projects", key)) return;
+      const capped = cappedProjects.get(key);
+      push(capped ? capped.items : project.items);
+    };
+    if (pinned.length > 0 && !pinnedCollapsed) {
+      push(pinned);
+    }
+    if (grouping === "project") {
+      for (const group of visibleGroups) {
+        if (isCollapsed("groups", group.id)) continue;
+        for (const subgroup of visibleSubgroups(group.id)) {
+          if (isCollapsed("groups", subgroup.id)) continue;
+          for (const project of membersOf(subgroup.id)) pushProject(project);
+        }
+        for (const project of membersOf(group.id)) pushProject(project);
+      }
+      for (const project of ungrouped) pushProject(project);
+    } else {
+      for (const section of flatSections) {
+        if (isCollapsed("sections", section.key)) continue;
+        const capped = cappedSections.get(section.key);
+        push(capped ? capped.visible : section.items);
+      }
+    }
+    return ordered;
+  }, [
+    pinned,
+    pinnedCollapsed,
+    grouping,
+    visibleGroups,
+    ungrouped,
+    projects,
+    groupsDoc,
+    filtered,
+    cappedProjects,
+    flatSections,
+    cappedSections,
+    isCollapsed,
+  ]);
+  const modalOpen =
+    editing !== undefined ||
+    movingGroup !== null ||
+    moving !== null ||
+    archivingMany !== null ||
+    projectMenu !== null ||
+    groupMenuId !== null ||
+    menuFor !== null ||
+    editingAppearance !== null;
+  const shortcutIndexByKey = useSidebarShortcuts({
+    visibleWorkspaces,
+    activeKey,
+    openWorkspace: navigation.openWorkspace,
+    suspended: modalOpen,
+  });
   /** Workspace groups are keyed by the project ref key. */
   const projectRefs = useMemo(() => new Map(allProjects.map((reference) => [reference.key, reference])), [allProjects]);
   const metrics = useMemo(() => densityMetrics(settings), [settings]);
@@ -1230,6 +1298,7 @@ export function SidebarPlusView({ active, navigation, theme }: PluginSidebarView
               navigation={navigation}
               theme={theme}
               settings={settings}
+              shortcutIndex={shortcutIndexByKey.get(reference.key) ?? null}
               pressProps={rowDrag ? pressProps : undefined}
               onMenu={setMenuFor}
             />
@@ -1507,6 +1576,7 @@ export function SidebarPlusView({ active, navigation, theme }: PluginSidebarView
                                   pinned
                                   // Lines up with the chevrons of projects nested under a group.
                                   indent={HEADING_INSET + nestIndent}
+                                  shortcutIndex={shortcutIndexByKey.get(reference.key) ?? null}
                                   pressProps={pressProps}
                                   onMenu={setMenuFor}
                                 />,
@@ -1555,6 +1625,7 @@ export function SidebarPlusView({ active, navigation, theme }: PluginSidebarView
                             navigation={navigation}
                             theme={theme}
                             settings={settings}
+                            shortcutIndex={shortcutIndexByKey.get(reference.key) ?? null}
                             onMenu={setMenuFor}
                           />,
                           reference.key,

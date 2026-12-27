@@ -43,6 +43,7 @@
     "assets/09-bulk-archive.png"
   ],
   "requirements": {
-    "paseo": ">=0.16.0"
+    "paseo": ">=0.16.0",
+    "app": ">0.19.2"
   }
 }

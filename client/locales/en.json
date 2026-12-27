@@ -307,5 +307,10 @@
     "close": "Close",
     "empty": "No workspaces to archive in this project.",
     "noMatches": "No workspaces match the filter."
+  },
+  "shortcuts": {
+    "jumpSlot": "Jump to workspace {{index}}",
+    "previous": "Previous workspace",
+    "next": "Next workspace"
   }
 }

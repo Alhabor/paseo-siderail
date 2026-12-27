@@ -123,6 +123,7 @@ export const WorkspaceRow = memo(function WorkspaceRow({
   fieldValues = EMPTY_VALUES,
   pinned = false,
   indent,
+  shortcutIndex = null,
   pressProps,
   onMenu,
 }: {
@@ -139,6 +140,8 @@ export const WorkspaceRow = memo(function WorkspaceRow({
   pinned?: boolean;
   /** Left padding; defaults to the indentation setting, or the row padding when pinned. */
   indent?: number;
+  /** 1..9 shortcut badge shown while the workspace-jump modifier key is held on desktop/web. */
+  shortcutIndex?: number | null;
   /** Long-press handling for the row (drag arming on touch). */
   pressProps?: { onLongPress?(): void; onPressOut?(): void; delayLongPress?: number };
   /** Opens the workspace ⋯ actions menu. */
@@ -259,6 +262,32 @@ export const WorkspaceRow = memo(function WorkspaceRow({
           >
             {t("row.archiving")}
           </Text>
+        ) : shortcutIndex != null ? (
+          <View
+            style={{
+              minWidth: 18,
+              height: 18,
+              paddingHorizontal: 4,
+              borderRadius: 4,
+              borderWidth: 1,
+              borderColor: theme.colors.border,
+              backgroundColor: theme.colors.surface2,
+              alignItems: "center",
+              justifyContent: "center",
+              flexShrink: 0,
+            }}
+          >
+            <Text
+              style={{
+                color: theme.colors.foregroundMuted,
+                fontSize: 11,
+                lineHeight: 14,
+                fontWeight: "600",
+              }}
+            >
+              {shortcutIndex}
+            </Text>
+          </View>
         ) : lastActivity ? (
           <Text
             style={{

@@ -307,5 +307,10 @@
     "close": "Fermer",
     "empty": "Aucun espace de travail à archiver dans ce projet.",
     "noMatches": "Aucun espace de travail ne correspond au filtre."
+  },
+  "shortcuts": {
+    "jumpSlot": "Aller à l’espace de travail {{index}}",
+    "previous": "Espace de travail précédent",
+    "next": "Espace de travail suivant"
   }
 }
