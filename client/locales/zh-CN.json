@@ -268,7 +268,10 @@
     "sectionRows": "每个分区的行数",
     "sectionAge": "隐藏早于（天）",
     "searchField": "搜索框",
-    "on": "开启"
+    "on": "开启",
+    "shortcutBadges": "快捷键角标",
+    "badgeHold": "按住",
+    "badgeAlways": "常驻"
   },
   "bulkArchive": {
     "title": "归档 {{name}} 中的工作区",
@@ -311,6 +314,7 @@
   "shortcuts": {
     "jumpSlot": "跳转到工作区 {{index}}",
     "previous": "上一个工作区",
-    "next": "下一个工作区"
+    "next": "下一个工作区",
+    "toggleView": "切换 SideRail 侧边栏"
   }
 }

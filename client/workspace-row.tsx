@@ -124,6 +124,7 @@ export const WorkspaceRow = memo(function WorkspaceRow({
   pinned = false,
   indent,
   shortcutIndex = null,
+  shortcutBadgeAlways = false,
   pressProps,
   onMenu,
 }: {
@@ -140,8 +141,10 @@ export const WorkspaceRow = memo(function WorkspaceRow({
   pinned?: boolean;
   /** Left padding; defaults to the indentation setting, or the row padding when pinned. */
   indent?: number;
-  /** 1..9 shortcut badge shown while the workspace-jump modifier key is held on desktop/web. */
+  /** 1..9 shortcut badge shown when shortcut badges are active. */
   shortcutIndex?: number | null;
+  /** When true ("always" mode), keeps lastActivity visible beside the keycap badge. */
+  shortcutBadgeAlways?: boolean;
   /** Long-press handling for the row (drag arming on touch). */
   pressProps?: { onLongPress?(): void; onPressOut?(): void; delayLongPress?: number };
   /** Opens the workspace ⋯ actions menu. */
@@ -209,6 +212,7 @@ export const WorkspaceRow = memo(function WorkspaceRow({
       onHoverOut={() => setHovered(false)}
       {...pressProps}
       style={{
+        position: "relative",
         minHeight: metrics.rowMinHeight,
         paddingVertical: metrics.rowPaddingVertical,
         paddingRight: PADDING,
@@ -219,6 +223,21 @@ export const WorkspaceRow = memo(function WorkspaceRow({
         opacity: archiving ? 0.6 : 1,
       }}
     >
+      {active ? (
+        <View
+          pointerEvents="none"
+          style={{
+            position: "absolute",
+            left: 0,
+            top: 4,
+            bottom: 4,
+            width: 3,
+            borderTopRightRadius: 3,
+            borderBottomRightRadius: 3,
+            backgroundColor: theme.colors.accent,
+          }}
+        />
+      ) : null}
       <View style={{ flexDirection: "row", alignItems: "center", gap: DOT_GAP }}>
         {archiving ? (
           <View style={{ width: STATUS_SLOT_SIZE, height: metrics.primaryLineHeight, alignItems: "center", justifyContent: "center" }}>
@@ -262,44 +281,51 @@ export const WorkspaceRow = memo(function WorkspaceRow({
           >
             {t("row.archiving")}
           </Text>
-        ) : shortcutIndex != null ? (
-          <View
-            style={{
-              minWidth: 18,
-              height: 18,
-              paddingHorizontal: 4,
-              borderRadius: 4,
-              borderWidth: 1,
-              borderColor: theme.colors.border,
-              backgroundColor: theme.colors.surface2,
-              alignItems: "center",
-              justifyContent: "center",
-              flexShrink: 0,
-            }}
-          >
-            <Text
-              style={{
-                color: theme.colors.foregroundMuted,
-                fontSize: 11,
-                lineHeight: 14,
-                fontWeight: "600",
-              }}
-            >
-              {shortcutIndex}
-            </Text>
-          </View>
-        ) : lastActivity ? (
-          <Text
-            style={{
-              flexShrink: 0,
-              color: theme.colors.foregroundMuted,
-              fontSize: metrics.secondaryFontSize,
-              lineHeight: metrics.primaryLineHeight,
-            }}
-          >
-            {lastActivity}
-          </Text>
-        ) : null}
+        ) : (
+          <>
+            {lastActivity && (shortcutIndex == null || shortcutBadgeAlways) ? (
+              <Text
+                style={{
+                  flexShrink: 0,
+                  color: theme.colors.foregroundMuted,
+                  fontSize: metrics.secondaryFontSize,
+                  lineHeight: metrics.primaryLineHeight,
+                }}
+              >
+                {lastActivity}
+              </Text>
+            ) : null}
+            {shortcutIndex != null ? (
+              <View
+                style={{
+                  minWidth: 19,
+                  height: 18,
+                  paddingHorizontal: 4,
+                  borderRadius: 4,
+                  borderWidth: 1,
+                  borderBottomWidth: 1.5,
+                  borderColor: active ? theme.colors.accent : theme.colors.border,
+                  backgroundColor: theme.colors.surface1,
+                  alignItems: "center",
+                  justifyContent: "center",
+                  flexShrink: 0,
+                }}
+              >
+                <Text
+                  style={{
+                    color: active ? theme.colors.accent : theme.colors.foregroundMuted,
+                    fontSize: 10.5,
+                    lineHeight: 13,
+                    fontWeight: "600",
+                    fontVariant: ["tabular-nums"],
+                  }}
+                >
+                  {shortcutIndex}
+                </Text>
+              </View>
+            ) : null}
+          </>
+        )}
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t("a11y.workspaceActions", { name: workspace.label })}

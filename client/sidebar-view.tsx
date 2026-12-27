@@ -680,7 +680,7 @@ function FilterEmptyState({ onClear, theme }: { onClear(): void; theme: PluginSi
   );
 }
 
-export function SideRailView({ active, navigation, theme }: PluginSidebarViewProps) {
+export function SideRailView({ active, layout, navigation, theme }: PluginSidebarViewProps) {
   const t = useT();
   const { state, filters: storedFilters, clearFilters } = useDisplaySettings();
   const settings = state.status === "ready" ? state.values : DEFAULT_SETTINGS;
@@ -1231,7 +1231,10 @@ export function SideRailView({ active, navigation, theme }: PluginSidebarViewPro
     activeKey,
     openWorkspace: navigation.openWorkspace,
     suspended: modalOpen,
+    badgeMode: settings.shortcutBadges,
+    compactNative: layout.compact && Platform.OS !== "web",
   });
+  const shortcutBadgeAlways = settings.shortcutBadges === "always";
   /** Workspace groups are keyed by the project ref key. */
   const projectRefs = useMemo(() => new Map(allProjects.map((reference) => [reference.key, reference])), [allProjects]);
   const metrics = useMemo(() => densityMetrics(settings), [settings]);
@@ -1299,6 +1302,7 @@ export function SideRailView({ active, navigation, theme }: PluginSidebarViewPro
               theme={theme}
               settings={settings}
               shortcutIndex={shortcutIndexByKey.get(reference.key) ?? null}
+              shortcutBadgeAlways={shortcutBadgeAlways}
               pressProps={rowDrag ? pressProps : undefined}
               onMenu={setMenuFor}
             />
@@ -1577,6 +1581,7 @@ export function SideRailView({ active, navigation, theme }: PluginSidebarViewPro
                                   // Lines up with the chevrons of projects nested under a group.
                                   indent={HEADING_INSET + nestIndent}
                                   shortcutIndex={shortcutIndexByKey.get(reference.key) ?? null}
+                                  shortcutBadgeAlways={shortcutBadgeAlways}
                                   pressProps={pressProps}
                                   onMenu={setMenuFor}
                                 />,
@@ -1626,6 +1631,7 @@ export function SideRailView({ active, navigation, theme }: PluginSidebarViewPro
                             theme={theme}
                             settings={settings}
                             shortcutIndex={shortcutIndexByKey.get(reference.key) ?? null}
+                            shortcutBadgeAlways={shortcutBadgeAlways}
                             onMenu={setMenuFor}
                           />,
                           reference.key,

@@ -60,6 +60,10 @@ export type ProjectClickAction = (typeof PROJECT_CLICK_ACTIONS)[number];
 export const PROJECT_ICON_SOURCES = ["siderail", "paseo"] as const;
 export type ProjectIconSource = (typeof PROJECT_ICON_SOURCES)[number];
 
+/** Workspace shortcut badges (1–9): show while holding Cmd/Ctrl/Alt, keep always visible, or hide. */
+export const SHORTCUT_BADGE_MODES = ["hold", "always", "off"] as const;
+export type ShortcutBadgeMode = (typeof SHORTCUT_BADGE_MODES)[number];
+
 /** Density: text size, row height, and workspace indentation. "default" matches the dense layout. */
 export const TEXT_SIZES = ["small", "default", "large"] as const;
 export type TextSize = (typeof TEXT_SIZES)[number];
@@ -167,6 +171,8 @@ export const displaySettings = defineSettings({
     showLastActivity: z.boolean().default(true),
     /** Show how many agents are running (sub-agents included) on line 1, before the last activity. */
     showRunningAgents: z.boolean().default(true),
+    /** When to display 1–9 workspace jump badges on rows: while holding modifier, always, or off. */
+    shortcutBadges: z.enum(SHORTCUT_BADGE_MODES).default("hold").catch("hold"),
     textSize: z.enum(TEXT_SIZES).default("default"),
     rowHeight: z.enum(ROW_HEIGHTS).default("default"),
     indentation: z.enum(INDENTATIONS).default("small"),

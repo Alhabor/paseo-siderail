@@ -268,7 +268,10 @@
     "sectionRows": "Lignes par section",
     "sectionAge": "Masquer au-delà de (jours)",
     "searchField": "Champ de recherche",
-    "on": "Oui"
+    "on": "Oui",
+    "shortcutBadges": "Badges de raccourcis",
+    "badgeHold": "Maintenir",
+    "badgeAlways": "Toujours"
   },
   "bulkArchive": {
     "title": "Archiver des espaces de travail dans {{name}}",
@@ -311,6 +314,7 @@
   "shortcuts": {
     "jumpSlot": "Aller à l’espace de travail {{index}}",
     "previous": "Espace de travail précédent",
-    "next": "Espace de travail suivant"
+    "next": "Espace de travail suivant",
+    "toggleView": "Basculer la barre latérale SideRail"
   }
 }

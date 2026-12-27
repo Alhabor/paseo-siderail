@@ -1,7 +1,7 @@
 {
   "id": "siderail",
   "name": "SideRail",
-  "description": "Grouped project sidebar with subgroups, workspace status, PR and check details, and cross-platform keyboard jumps with modifier badges.",
+  "description": "Grouped project sidebar with subgroups, workspace status, PR and check details, and cross-platform keyboard jumps with keycap badges.",
   "translations": {
     "ar": {
       "description": "شريط جانبي للمشاريع بالمجموعات والمجموعات الفرعية مع حالة مساحات العمل وطلبات الدمج والفحوص واختصارات لوحة المفاتيح عبر المنصات."
@@ -25,17 +25,21 @@
       "description": "Боковая панель с группами и подгруппами проектов, статусами, PR, проверками и кроссплатформенными горячими клавишами перехода."
     },
     "zh-CN": {
-      "description": "支持项目分组与子分组、工作区状态/PR/检查展示，以及全端键盘快捷键跳转与修饰键角标的侧边栏。",
+      "description": "支持项目分组与子分组、工作区状态/PR/检查展示，以及全端键盘快捷键跳转与键帽角标的侧边栏。",
       "media": [
+        "assets/00-thumbnail-zh-CN.png",
         "assets/01-hero-zh-CN.png",
-        "assets/02-preferences-shortcuts.png"
+        "assets/02-preferences-shortcuts-zh-CN.png",
+        "assets/03-light-mode.png"
       ]
     }
   },
   "icon": "assets/icon.png",
   "media": [
+    "assets/00-thumbnail.png",
     "assets/01-hero.png",
-    "assets/02-preferences-shortcuts.png"
+    "assets/02-preferences-shortcuts.png",
+    "assets/03-light-mode.png"
   ],
   "requirements": {
     "paseo": ">=0.16.0",

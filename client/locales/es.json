@@ -268,7 +268,10 @@
     "sectionRows": "Filas por sección",
     "sectionAge": "Ocultar más antiguos que (días)",
     "searchField": "Campo de búsqueda",
-    "on": "Sí"
+    "on": "Sí",
+    "shortcutBadges": "Insignias de atajos",
+    "badgeHold": "Mantener",
+    "badgeAlways": "Siempre"
   },
   "bulkArchive": {
     "title": "Archivar espacios de trabajo en {{name}}",
@@ -311,6 +314,7 @@
   "shortcuts": {
     "jumpSlot": "Ir al espacio de trabajo {{index}}",
     "previous": "Espacio de trabajo anterior",
-    "next": "Siguiente espacio de trabajo"
+    "next": "Siguiente espacio de trabajo",
+    "toggleView": "Alternar barra lateral SideRail"
   }
 }

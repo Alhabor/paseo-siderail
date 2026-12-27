@@ -1,13 +1,16 @@
 import type { PluginClientContext, WorkspaceRef } from "@getpaseo/plugin/client";
 import { useActionHandler, useActionScope } from "@getpaseo/plugin/client";
 import { useMemo, useRef } from "react";
+import type { ShortcutBadgeMode } from "../shared/display-settings";
 import { messages } from "./i18n";
 import { USES_DESKTOP_BINDINGS, useBadgeModifierDown, useTerminalFocus } from "./web";
 
+const SIDEBAR_VIEW_ID = "siderail";
 const SIDEBAR_SCOPE = "sidebar";
 const JUMP_SLOTS = [1, 2, 3, 4, 5, 6, 7, 8, 9] as const;
 const PREVIOUS_ACTION = "workspace.previous";
 const NEXT_ACTION = "workspace.next";
+const TOGGLE_ACTION = "view.toggle";
 
 type JumpSlot = (typeof JUMP_SLOTS)[number];
 
@@ -17,11 +20,12 @@ function jumpActionId(slot: JumpSlot): string {
 
 /**
  * Registers SideRail workspace jump shortcuts (`Mod+1..9`, `Mod+[`, `Mod+]` on desktop and native
- * hardware keyboards; `Alt+1..9`, `Alt+[`, `Alt+]` in web browsers to avoid browser tab keys).
+ * hardware keyboards; `Alt+1..9`, `Alt+[`, `Alt+]` in web browsers to avoid browser tab keys), plus
+ * a Command Center action to toggle between SideRail and Paseo's default sidebar.
  *
- * Each binding is scoped to `sidebar`, so it outranks Paseo's unscoped default-sidebar shortcuts
- * only while SideRail is the active view and yields automatically when another view, overlay,
- * Command Center, or Windows/Linux terminal has focus.
+ * Each workspace jump binding is scoped to `sidebar`, so it outranks Paseo's unscoped default-sidebar
+ * shortcuts only while SideRail is the active view and yields automatically when another view,
+ * overlay, Command Center, or Windows/Linux terminal has focus.
  */
 export function registerSidebarShortcuts(client: PluginClientContext): () => void {
   if (typeof client.addAction !== "function" || typeof client.addKeybinding !== "function") {
@@ -81,6 +85,29 @@ export function registerSidebarShortcuts(client: PluginClientContext): () => voi
     }),
   );
 
+  // Command Center & rebindable toggle action (no default combo so it never collides with core shortcuts).
+  const sidebarView = (client as Partial<Pick<PluginClientContext, "sidebarView">>).sidebarView;
+  if (sidebarView && typeof sidebarView.toggle === "function") {
+    cleanups.push(
+      client.addAction({
+        id: TOGGLE_ACTION,
+        title: messages.message("shortcuts.toggleView"),
+        icon: "PanelLeft",
+        context: "global",
+        run: () => sidebarView.toggle(SIDEBAR_VIEW_ID),
+      }),
+    );
+    if (typeof client.addCommandCenterItem === "function") {
+      cleanups.push(
+        client.addCommandCenterItem({
+          id: "toggle-siderail",
+          action: TOGGLE_ACTION,
+          keywords: ["siderail", "sidebar", "default", "toggle", "view"],
+        }),
+      );
+    }
+  }
+
   return () => {
     for (const cleanup of cleanups.reverse()) {
       void cleanup();
@@ -92,18 +119,22 @@ const EMPTY_BADGES: ReadonlyMap<string, number> = new Map();
 
 /**
  * Binds SideRail's visible workspace list to the registered jump shortcuts and returns
- * a 1..9 badge map while the jump modifier key is held on desktop/web.
+ * a 1..9 badge map according to `badgeMode` (`hold`, `always`, or `off`).
  */
 export function useSidebarShortcuts({
   visibleWorkspaces,
   activeKey,
   openWorkspace,
   suspended,
+  badgeMode,
+  compactNative,
 }: {
   visibleWorkspaces: readonly WorkspaceRef[];
   activeKey: string | null;
   openWorkspace(reference: WorkspaceRef): void;
   suspended: boolean;
+  badgeMode: ShortcutBadgeMode;
+  compactNative: boolean;
 }): ReadonlyMap<string, number> {
   const terminalFocused = useTerminalFocus();
   const scope = useActionScope(SIDEBAR_SCOPE, { active: !terminalFocused && !suspended });
@@ -144,8 +175,15 @@ export function useSidebarShortcuts({
   useActionHandler(NEXT_ACTION, () => step(1), { scope });
 
   const badgeModifierDown = useBadgeModifierDown();
+  const showBadges =
+    badgeMode === "always"
+      ? !compactNative && !terminalFocused && !suspended
+      : badgeMode === "hold"
+        ? badgeModifierDown && !terminalFocused && !suspended
+        : false;
+
   return useMemo(() => {
-    if (!badgeModifierDown || terminalFocused || suspended) return EMPTY_BADGES;
+    if (!showBadges) return EMPTY_BADGES;
     const map = new Map<string, number>();
     const limit = Math.min(visibleWorkspaces.length, JUMP_SLOTS.length);
     for (let i = 0; i < limit; i++) {
@@ -153,5 +191,5 @@ export function useSidebarShortcuts({
       if (ref) map.set(ref.key, i + 1);
     }
     return map;
-  }, [badgeModifierDown, terminalFocused, suspended, visibleWorkspaces]);
+  }, [showBadges, visibleWorkspaces]);
 }

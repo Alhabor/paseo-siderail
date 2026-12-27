@@ -268,7 +268,10 @@
     "sectionRows": "セクションごとの行数",
     "sectionAge": "次より古いものを非表示（日）",
     "searchField": "検索フィールド",
-    "on": "オン"
+    "on": "オン",
+    "shortcutBadges": "ショートカットバッジ",
+    "badgeHold": "長押し",
+    "badgeAlways": "常に表示"
   },
   "bulkArchive": {
     "title": "{{name}} のワークスペースをアーカイブ",
@@ -311,6 +314,7 @@
   "shortcuts": {
     "jumpSlot": "ワークスペース {{index}} へ移動",
     "previous": "前のワークスペース",
-    "next": "次のワークスペース"
+    "next": "次のワークスペース",
+    "toggleView": "SideRail サイドバーを切り替え"
   }
 }

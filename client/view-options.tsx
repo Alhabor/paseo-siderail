@@ -13,6 +13,7 @@ import {
   type ProjectIconSource,
   type RowField,
   type RowHeight,
+  type ShortcutBadgeMode,
   type SortOrder,
   type TextSize,
   type TitleSource,
@@ -83,6 +84,12 @@ const OPEN_TOP_OPTIONS: readonly Option<ProjectClickAction>[] = [
 const PROJECT_ICON_OPTIONS: readonly Option<ProjectIconSource>[] = [
   { label: "options.siderail", value: "siderail" },
   { label: "options.paseo", value: "paseo" },
+];
+
+const SHORTCUT_BADGE_OPTIONS: readonly Option<ShortcutBadgeMode>[] = [
+  { label: "options.badgeHold", value: "hold" },
+  { label: "options.badgeAlways", value: "always" },
+  { label: "options.off", value: "off" },
 ];
 
 const TEXT_SIZE_OPTIONS: readonly Option<TextSize>[] = [
@@ -1121,6 +1128,16 @@ export function ViewOptionsHeader({
                 disabled={disabled}
                 theme={theme}
               />
+              <OptionRow label={t("options.shortcutBadges")} theme={theme}>
+                <Segmented
+                  label={t("options.shortcutBadges")}
+                  options={SHORTCUT_BADGE_OPTIONS}
+                  value={settings.shortcutBadges}
+                  onChange={(value) => void setOption("shortcutBadges", value)}
+                  disabled={disabled}
+                  theme={theme}
+                />
+              </OptionRow>
               <SwitchRow
                 label={t("options.collapseByDefault")}
                 value={collapseByDefault}

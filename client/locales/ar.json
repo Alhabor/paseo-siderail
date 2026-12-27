@@ -292,7 +292,10 @@
     "sectionRows": "الصفوف لكل قسم",
     "sectionAge": "إخفاء الأقدم من (أيام)",
     "searchField": "حقل البحث",
-    "on": "تشغيل"
+    "on": "تشغيل",
+    "shortcutBadges": "شارات الاختصارات",
+    "badgeHold": "عند الضغط",
+    "badgeAlways": "دائمًا"
   },
   "bulkArchive": {
     "title": "أرشفة مساحات العمل في {{name}}",
@@ -351,6 +354,7 @@
   "shortcuts": {
     "jumpSlot": "الانتقال إلى مساحة العمل {{index}}",
     "previous": "مساحة العمل السابقة",
-    "next": "مساحة العمل التالية"
+    "next": "مساحة العمل التالية",
+    "toggleView": "تبديل الشريط الجانبي SideRail"
   }
 }

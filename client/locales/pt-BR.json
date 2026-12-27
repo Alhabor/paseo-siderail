@@ -268,7 +268,10 @@
     "sectionRows": "Linhas por seção",
     "sectionAge": "Ocultar mais antigos que (dias)",
     "searchField": "Campo de busca",
-    "on": "Sim"
+    "on": "Sim",
+    "shortcutBadges": "Emblemas de atalhos",
+    "badgeHold": "Segurar",
+    "badgeAlways": "Sempre"
   },
   "bulkArchive": {
     "title": "Arquivar workspaces em {{name}}",
@@ -311,6 +314,7 @@
   "shortcuts": {
     "jumpSlot": "Ir para o workspace {{index}}",
     "previous": "Workspace anterior",
-    "next": "Próximo workspace"
+    "next": "Próximo workspace",
+    "toggleView": "Alternar barra lateral SideRail"
   }
 }

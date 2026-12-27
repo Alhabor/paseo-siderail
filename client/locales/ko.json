@@ -268,7 +268,10 @@
     "sectionRows": "섹션당 행 수",
     "sectionAge": "다음보다 오래된 항목 숨기기(일)",
     "searchField": "검색 필드",
-    "on": "켜기"
+    "on": "켜기",
+    "shortcutBadges": "단축키 배지",
+    "badgeHold": "누른 동안",
+    "badgeAlways": "항상 표시"
   },
   "bulkArchive": {
     "title": "{{name}}의 워크스페이스 보관",
@@ -311,6 +314,7 @@
   "shortcuts": {
     "jumpSlot": "워크스페이스 {{index}}(으)로 이동",
     "previous": "이전 워크스페이스",
-    "next": "다음 워크스페이스"
+    "next": "다음 워크스페이스",
+    "toggleView": "SideRail 사이드바 전환"
   }
 }
