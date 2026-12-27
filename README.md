@@ -2,7 +2,11 @@
 
 Grouped project sidebar for [Paseo](https://paseo.sh) with subgroups, workspace status, pull request and check details, and cross-platform keyboard workspace jumps with hold-modifier badges.
 
+![SideRail for Paseo showing grouped projects, subgroups, PR and check details, and hold-modifier 1–9 workspace jump badges](assets/01-hero.png)
+
 Derived from [`finly/paseo-sidebar-plus`](https://github.com/finly/paseo-sidebar-plus) under the MIT license.
+
+![SideRail display preferences and rebindable keyboard shortcuts](assets/02-preferences-shortcuts.png)
 
 ## Highlights
 
