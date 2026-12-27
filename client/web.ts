@@ -9,6 +9,16 @@ interface DomElement {
 }
 interface KeyEvent {
   key: string;
+  code?: string;
+  metaKey?: boolean;
+  ctrlKey?: boolean;
+  altKey?: boolean;
+  shiftKey?: boolean;
+}
+interface PointerEventLike {
+  metaKey?: boolean;
+  ctrlKey?: boolean;
+  altKey?: boolean;
   shiftKey?: boolean;
 }
 declare const window: {
@@ -16,8 +26,10 @@ declare const window: {
   getComputedStyle(element: DomElement): { backgroundColor: string };
   addEventListener(type: "click", listener: (event: DomEvent) => void, capture: boolean): void;
   removeEventListener(type: "click", listener: (event: DomEvent) => void, capture: boolean): void;
-  addEventListener(type: "keydown" | "keyup", listener: (event: KeyEvent) => void): void;
-  removeEventListener(type: "keydown" | "keyup", listener: (event: KeyEvent) => void): void;
+  addEventListener(type: "keydown" | "keyup", listener: (event: KeyEvent) => void, capture?: boolean): void;
+  removeEventListener(type: "keydown" | "keyup", listener: (event: KeyEvent) => void, capture?: boolean): void;
+  addEventListener(type: "pointerdown", listener: (event: PointerEventLike) => void, capture?: boolean): void;
+  removeEventListener(type: "pointerdown", listener: (event: PointerEventLike) => void, capture?: boolean): void;
   addEventListener(type: "blur", listener: () => void): void;
   removeEventListener(type: "blur", listener: () => void): void;
 };
@@ -80,13 +92,31 @@ export function useTerminalFocus(): boolean {
   return useSyncExternalStore(subscribeTerminalFocus, readTerminalFocus, readTerminalFocus);
 }
 
-const BADGE_MODIFIER_KEY: string | null = !IS_WEB
+type BadgeModifier = "Meta" | "Control" | "Alt";
+
+const BADGE_MODIFIER_KEY: BadgeModifier | null = !IS_WEB
   ? null
   : DESKTOP_APP
     ? IS_MAC_WEB
       ? "Meta"
       : "Control"
     : "Alt";
+
+function isTargetModifierKey(event: KeyEvent): boolean {
+  if (!BADGE_MODIFIER_KEY) return false;
+  if (event.key === BADGE_MODIFIER_KEY) return true;
+  const code = event.code ?? "";
+  if (BADGE_MODIFIER_KEY === "Meta") return code === "MetaLeft" || code === "MetaRight" || event.key === "OS";
+  if (BADGE_MODIFIER_KEY === "Control") return code === "ControlLeft" || code === "ControlRight";
+  return code === "AltLeft" || code === "AltRight";
+}
+
+function isOnlyTargetModifierHeld(event: PointerEventLike): boolean {
+  if (!BADGE_MODIFIER_KEY || event.shiftKey) return false;
+  if (BADGE_MODIFIER_KEY === "Meta") return Boolean(event.metaKey) && !event.ctrlKey && !event.altKey;
+  if (BADGE_MODIFIER_KEY === "Control") return Boolean(event.ctrlKey) && !event.metaKey && !event.altKey;
+  return Boolean(event.altKey) && !event.metaKey && !event.ctrlKey;
+}
 
 let badgeModifierHeld = false;
 const badgeListeners = new Set<() => void>();
@@ -99,15 +129,37 @@ function setBadgeModifierHeld(next: boolean): void {
 }
 
 function onBadgeKeyDown(event: KeyEvent): void {
-  if (event.key === BADGE_MODIFIER_KEY && !event.shiftKey) {
-    setBadgeModifierHeld(true);
-  } else if (event.key === "Shift") {
+  const doc = (globalThis as { document?: DocumentLike }).document;
+  if (doc?.hidden) return;
+  if (event.key === "Shift" || event.shiftKey) {
     setBadgeModifierHeld(false);
+    return;
   }
+  if (isTargetModifierKey(event) || isOnlyTargetModifierHeld(event)) {
+    const otherDown =
+      BADGE_MODIFIER_KEY === "Meta"
+        ? Boolean(event.ctrlKey || event.altKey)
+        : BADGE_MODIFIER_KEY === "Control"
+          ? Boolean(event.metaKey || event.altKey)
+          : Boolean(event.metaKey || event.ctrlKey);
+    setBadgeModifierHeld(!otherDown);
+    return;
+  }
+  setBadgeModifierHeld(false);
 }
 
 function onBadgeKeyUp(event: KeyEvent): void {
-  if (event.key === BADGE_MODIFIER_KEY) setBadgeModifierHeld(false);
+  if (isTargetModifierKey(event)) {
+    setBadgeModifierHeld(false);
+    return;
+  }
+  setBadgeModifierHeld(isOnlyTargetModifierHeld(event));
+}
+
+function onBadgePointerDown(event: PointerEventLike): void {
+  if (badgeModifierHeld && !isOnlyTargetModifierHeld(event)) {
+    setBadgeModifierHeld(false);
+  }
 }
 
 function onBadgeReset(): void {
@@ -124,8 +176,10 @@ function subscribeBadgeModifier(listener: () => void): () => void {
   badgeListeners.add(listener);
   if (!badgeAttached) {
     badgeAttached = true;
-    window.addEventListener("keydown", onBadgeKeyDown);
-    window.addEventListener("keyup", onBadgeKeyUp);
+    // Capture phase ensures terminal (xterm), editors, and composers calling stopPropagation() cannot hide modifier holds.
+    window.addEventListener("keydown", onBadgeKeyDown, true);
+    window.addEventListener("keyup", onBadgeKeyUp, true);
+    window.addEventListener("pointerdown", onBadgePointerDown, true);
     window.addEventListener("blur", onBadgeReset);
     (globalThis as { document?: DocumentLike }).document?.addEventListener("visibilitychange", onVisibilityChange);
   }
@@ -134,8 +188,9 @@ function subscribeBadgeModifier(listener: () => void): () => void {
     if (badgeListeners.size === 0 && badgeAttached) {
       badgeAttached = false;
       badgeModifierHeld = false;
-      window.removeEventListener("keydown", onBadgeKeyDown);
-      window.removeEventListener("keyup", onBadgeKeyUp);
+      window.removeEventListener("keydown", onBadgeKeyDown, true);
+      window.removeEventListener("keyup", onBadgeKeyUp, true);
+      window.removeEventListener("pointerdown", onBadgePointerDown, true);
       window.removeEventListener("blur", onBadgeReset);
       (globalThis as { document?: DocumentLike }).document?.removeEventListener("visibilitychange", onVisibilityChange);
     }
