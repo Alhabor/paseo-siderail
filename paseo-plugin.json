@@ -1,47 +1,34 @@
 {
-  "id": "sidebar-plus",
-  "name": "Sidebar+",
-  "description": "Organize sidebar projects into groups and subgroups, and see status, pull requests, and checks on every workspace.",
+  "id": "siderail",
+  "name": "SideRail",
+  "description": "Grouped project sidebar with subgroups, workspace status, PR and check details, and cross-platform keyboard jumps with modifier badges.",
   "translations": {
     "ar": {
-      "description": "نظّم مشاريع الشريط الجانبي في مجموعات ومجموعات فرعية، واطّلع على الحالة وطلبات الدمج والفحوص لكل مساحة عمل."
+      "description": "شريط جانبي للمشاريع بالمجموعات والمجموعات الفرعية مع حالة مساحات العمل وطلبات الدمج والفحوص واختصارات لوحة المفاتيح عبر المنصات."
     },
     "es": {
-      "description": "Organiza los proyectos de la barra lateral en grupos y subgrupos, y ve el estado, los pull requests y las comprobaciones de cada espacio de trabajo."
+      "description": "Barra lateral de proyectos con grupos y subgrupos, estado de espacios de trabajo, PRs y comprobaciones, y atajos de teclado multiplataforma."
     },
     "fr": {
-      "description": "Organisez les projets de la barre latérale en groupes et sous-groupes, et voyez le statut, les pull requests et les vérifications de chaque espace de travail."
+      "description": "Barre latérale par groupes et sous-groupes avec statut des espaces, PR, vérifications et raccourcis clavier multiplateformes."
     },
     "ja": {
-      "description": "サイドバーのプロジェクトをグループとサブグループに整理し、各ワークスペースのステータス、プルリクエスト、チェックを確認できます。"
+      "description": "プロジェクトのグループ・サブグループ整理、ステータスやPR・チェック表示、クロスプラットフォームのキーボード移動を備えたサイドバー。"
     },
     "ko": {
-      "description": "사이드바 프로젝트를 그룹과 하위 그룹으로 정리하고, 각 워크스페이스의 상태, 풀 리퀘스트, 검사를 확인하세요."
+      "description": "프로젝트 그룹·하위 그룹 정리, 워크스페이스 상태·PR·검사 표시, 크로스 플랫폼 키보드 빠른 이동을 지원하는 사이드바."
     },
     "pt-BR": {
-      "description": "Organize os projetos da barra lateral em grupos e subgrupos e veja o status, os pull requests e as verificações de cada workspace."
+      "description": "Barra lateral de projetos com grupos e subgrupos, status dos workspaces, PRs e verificações, e atalhos de teclado multiplataforma."
     },
     "ru": {
-      "description": "Распределяйте проекты боковой панели по группам и подгруппам и смотрите статус, pull request и проверки для каждого рабочего пространства."
+      "description": "Боковая панель с группами и подгруппами проектов, статусами, PR, проверками и кроссплатформенными горячими клавишами перехода."
     },
     "zh-CN": {
-      "description": "把侧边栏项目整理成分组和子分组，并在每个工作区查看状态、拉取请求和检查。"
+      "description": "支持项目分组与子分组、工作区状态/PR/检查展示，以及全端键盘快捷键跳转与修饰键角标的侧边栏。"
     }
   },
   "icon": "assets/icon.png",
-  "media": [
-    "assets/00-thumbnail.png",
-    "assets/sidebar-plus-demo.mp4",
-    "assets/01-hero.png",
-    "assets/02-collapsed.png",
-    "assets/03-group-editor.png",
-    "assets/04-display-preferences.png",
-    "assets/05-group-by-status.png",
-    "assets/06-search.png",
-    "assets/07-workspace-menu.png",
-    "assets/08-labels-picker.png",
-    "assets/09-bulk-archive.png"
-  ],
   "requirements": {
     "paseo": ">=0.16.0",
     "app": ">0.19.2"

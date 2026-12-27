@@ -1,6 +1,6 @@
 {
   "view": {
-    "title": "Sidebar+",
+    "title": "SideRail",
     "description": "プロジェクトとワークスペースを自分好みに整理"
   },
   "header": {
@@ -236,7 +236,7 @@
     "newWorkspaces": "新しいワークスペース",
     "openTopWorkspace": "先頭のワークスペースを開く",
     "projectIcons": "プロジェクトのアイコン",
-    "sidebarPlus": "Sidebar+",
+    "siderail": "SideRail",
     "paseo": "Paseo",
     "checks": "チェック",
     "rowTitle": "行のタイトル",

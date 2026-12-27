@@ -16,11 +16,11 @@ function jumpActionId(slot: JumpSlot): string {
 }
 
 /**
- * Registers Sidebar+ workspace jump shortcuts (`Mod+1..9`, `Mod+[`, `Mod+]` on desktop and native
+ * Registers SideRail workspace jump shortcuts (`Mod+1..9`, `Mod+[`, `Mod+]` on desktop and native
  * hardware keyboards; `Alt+1..9`, `Alt+[`, `Alt+]` in web browsers to avoid browser tab keys).
  *
  * Each binding is scoped to `sidebar`, so it outranks Paseo's unscoped default-sidebar shortcuts
- * only while Sidebar+ is the active view and yields automatically when another view, overlay,
+ * only while SideRail is the active view and yields automatically when another view, overlay,
  * Command Center, or Windows/Linux terminal has focus.
  */
 export function registerSidebarShortcuts(client: PluginClientContext): () => void {
@@ -91,7 +91,7 @@ export function registerSidebarShortcuts(client: PluginClientContext): () => voi
 const EMPTY_BADGES: ReadonlyMap<string, number> = new Map();
 
 /**
- * Binds Sidebar+'s visible workspace list to the registered jump shortcuts and returns
+ * Binds SideRail's visible workspace list to the registered jump shortcuts and returns
  * a 1..9 badge map while the jump modifier key is held on desktop/web.
  */
 export function useSidebarShortcuts({

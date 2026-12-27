@@ -1,18 +1,19 @@
 {
-  "name": "paseo-sidebar-plus",
-  "version": "0.5.2",
-  "description": "Organize sidebar projects into groups and subgroups, and see status, pull requests, and checks on every workspace.",
+  "name": "paseo-siderail",
+  "version": "0.1.0",
+  "description": "Grouped project sidebar with subgroups, workspace status, PR and check details, and cross-platform keyboard jumps with modifier badges.",
   "keywords": [
     "paseo",
     "paseo-plugin",
     "sidebar",
-    "workspaces"
+    "workspaces",
+    "shortcuts"
   ],
-  "author": "finly",
+  "author": "Alhabor",
   "license": "MIT",
-  "repository": "github:finly/paseo-sidebar-plus",
-  "homepage": "https://github.com/finly/paseo-sidebar-plus#readme",
-  "bugs": "https://github.com/finly/paseo-sidebar-plus/issues",
+  "repository": "github:Alhabor/paseo-siderail",
+  "homepage": "https://github.com/Alhabor/paseo-siderail#readme",
+  "bugs": "https://github.com/Alhabor/paseo-siderail/issues",
   "private": true,
   "files": [
     "paseo-plugin.json",

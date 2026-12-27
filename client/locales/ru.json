@@ -1,6 +1,6 @@
 {
   "view": {
-    "title": "Sidebar+",
+    "title": "SideRail",
     "description": "Проекты и рабочие области, упорядоченные по-вашему"
   },
   "header": {
@@ -248,7 +248,7 @@
     "newWorkspaces": "Новые области",
     "openTopWorkspace": "Открывать верхнюю рабочую область",
     "projectIcons": "Значки проектов",
-    "sidebarPlus": "Sidebar+",
+    "siderail": "SideRail",
     "paseo": "Paseo",
     "checks": "Проверки",
     "rowTitle": "Заголовок строки",

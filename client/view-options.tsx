@@ -81,7 +81,7 @@ const OPEN_TOP_OPTIONS: readonly Option<ProjectClickAction>[] = [
 ];
 
 const PROJECT_ICON_OPTIONS: readonly Option<ProjectIconSource>[] = [
-  { label: "options.sidebarPlus", value: "sidebarPlus" },
+  { label: "options.siderail", value: "siderail" },
   { label: "options.paseo", value: "paseo" },
 ];
 

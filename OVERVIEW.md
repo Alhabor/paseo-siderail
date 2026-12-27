@@ -1,56 +1,37 @@
-Sidebar+ is a sidebar view where you create groups for your projects, or group workspaces by status or label. Workspace rows show agent status and can include branch, pull request, checks, and service details.
+SideRail is a Paseo sidebar view for organizing projects into groups and subgroups, viewing workspace status and Git metadata, and jumping across visible workspaces with cross-platform keyboard shortcuts. It is derived from finly's Sidebar+ plugin under the MIT license and adds scoped keyboard navigation with hold-modifier row badges.
+
+## Keyboard navigation
+
+While SideRail is the active sidebar view, workspace jump shortcuts follow SideRail's own visible order across pinned rows, groups, subgroups, collapsed sections, row caps, search queries, and filters:
+
+- **macOS desktop and iPadOS/iOS hardware keyboards:** `Cmd+1` through `Cmd+9` open the first nine visible workspaces; `Cmd+[` and `Cmd+]` step to the previous and next visible workspace. On macOS desktop, these shortcuts also work while a terminal pane has focus.
+- **Windows, Linux desktop, and Android hardware keyboards:** `Ctrl+1` through `Ctrl+9`, `Ctrl+[`, and `Ctrl+]`. On Windows and Linux desktop, the shortcuts automatically yield while a terminal pane has focus so terminal control sequences keep working.
+- **Web browsers:** `Alt+1` through `Alt+9`, `Alt+[`, and `Alt+]`, avoiding browser tab shortcuts.
+- **Hold-modifier badges:** On desktop and web, holding the jump modifier key (`Cmd`, `Ctrl`, or `Alt`, without `Shift`) displays `1`–`9` badges on the first nine visible workspace rows.
+- **Rebindable and scoped:** All actions appear under **Settings > Shortcuts > SideRail** and can be rebound. Switching back to the default sidebar, opening the Command Center, or opening a SideRail modal automatically deactivates the shortcuts.
 
 ## Setup
 
-- Requires Paseo 0.16.0 or later on the daemon and the app.
-- After installing, choose **Sidebar+** in **Settings > Sidebar**. Pick the default sidebar there to switch back.
-- Select the sliders button at the top of the view to open **Display preferences**. Change row fields, text size, row height, or indentation there.
-- Available in English, Chinese (Simplified), Japanese, Korean, Spanish, French, Portuguese (Brazil), Russian, and Arabic.
+- Requires Paseo 0.16.0 or later on the daemon and Paseo app newer than 0.19.2 on desktop (macOS, Windows, Linux), web, iOS, or Android.
+- No extra accounts, tokens, or external tools are required.
+- After installation, choose **SideRail** in **Settings > Sidebar > Sidebar view**. Select the default view there at any time to switch back.
+- Open the sliders button at the top of SideRail for **Display preferences** to configure row fields, text size, row height, indentation, sorting, and section caps.
+- Available in English, Simplified Chinese, Japanese, Korean, Spanish, French, Portuguese (Brazil), Russian, and Arabic.
 
-## Organize
+## Organize and display
 
-- **Groups and subgroups:** put projects in groups, one subgroup level deep, each with a color and an icon or emoji.
-- **Drag to arrange:** reorder groups, subgroups, projects, and Pinned workspaces, or drag a project into another group. On touch, long-press first.
-- **Collapse:** collapsed groups and projects show a count, plus a status dot when work needs attention or is running. Collapse all in the header folds or opens every section at once. Sections can also start collapsed.
-- **Open top workspace:** optional. A click on a project name opens its top workspace, and the chevron folds the project.
-- **Project icons:** optional. Project names show Paseo's own project icon, uploaded in Paseo's project settings or found in the repository, in place of the Sidebar+ icon. Projects without one keep their Sidebar+ icon.
-- **Group by:** project, status, or label.
-- **Order:** by name, last activity, or creation date, or Manual to drag workspaces into a saved order. In Manual, New workspaces picks where undragged ones sit.
-- **Caps:** show the newest few workspaces per project or label section, and hide ones untouched for a set number of days. The rest sit behind a Show more row, the header count stays the full one, the open workspace always shows, and searching or filtering ignores the caps.
+- **Groups and subgroups:** Group projects up to one subgroup level deep with custom colors, Lucide icons, or emoji.
+- **Drag to arrange:** Reorder groups, subgroups, projects, pinned rows, and workspaces in Manual order (long-press on touch screens).
+- **Collapse and caps:** Collapsed groups and projects show counts and urgent status dots. Optional per-section row and age caps fold older workspaces behind a Show more row while keeping active workspaces and search matches visible.
+- **Grouping and sorting:** Group by project, status, or label; sort by name, last activity, creation date, or manual order.
+- **Workspace rows:** Show running agent counts (click to expand and jump to subagents), last activity, branch, project, pull request, checks, diff stats, running services, and labels. Empty secondary lines collapse automatically.
+- **Search, filters, and bulk archive:** Search across titles, branches, projects, labels, and hosts; filter by host, project, or label; jump to the open or latest workspace; bulk-archive done, merged, or idle workspaces with active and pinned rows left unselected by default.
 
-## Workspace rows
+## Data access and limits
 
-- **Status:** running, needs input, attention, done, or failed.
-- **Line 1:** the title, how many agents are running (sub-agents included), and last activity, each when its option is on.
-- **Running agents:** press the count to list the agents running in the workspace, with sub-agents under their parent, and open one.
-- **Row title:** the workspace title, name, or branch.
-- **Fields:** branch, project, pull request, checks, diff stats, running services, and labels. Put each on line 2 or line 3, or hide it. Pinned rows keep their project visible.
-- **Pull requests:** number and state, when the host has them. Press a pull request with a link to open it in your browser.
-- **Checks:** shown with text, as an icon only, or hidden.
-- **Services:** running services, with ports when available.
-- **Short rows:** empty lines collapse, so simple workspaces stay one line tall.
-- **Background workspaces:** hidden unless you turn on Show background workspaces.
-
-## Find
-
-- **Search:** matches title, branch, project, label, and host. The search field can be turned off in Display preferences.
-- **Filters:** by host, project, or label.
-- **Jump to current:** brings the open workspace back into view and expands its group if needed.
-- **Jump to latest:** brings the most recently active workspace into view.
-- **Sticky headings:** keep the current group and project in view on web and desktop.
-
-## Act
-
-- **Workspace menu:** copy path or branch, rename, pin, labels, and archive with a confirm step.
-- **Project menu:** new workspace, copy path, color and icon, move to group, and archive workspaces.
-- **Group menu:** edit, new subgroup, move a subgroup to another group or make it a top-level group, collapse or expand all projects, and delete.
-- **Bulk archive:** archive many workspaces from a project at once, with quick picks for done, merged, and idle workspaces. Running, needs input, pinned, and currently open workspaces, and those with an open or draft PR, are unselected by default.
-
-## Data access
-
-- Reads workspaces, projects, agents, and hosts from your connected Paseo hosts. This includes pull request, checks, and service details.
-- With Paseo project icons on, reads the project's icon image on the host: the one uploaded in Paseo's project settings, or an icon file in the project folder.
-- Changes a workspace (rename, pin, labels, archive) only when you choose that action.
-- Groups, project order, heading colors and icons, display preferences, and manual workspace and Pinned order are saved in plugin settings on the Paseo host and shared by its devices.
-- Filters and collapsed state are saved on each device.
-- Contacts no service outside Paseo. Pull request links open in your browser.
+- SideRail reads workspace, project, agent, host, pull request, check, and service metadata from your connected Paseo hosts.
+- When Paseo project icons are enabled, the server component reads the project icon image stored in Paseo's project settings or project directory on the host.
+- SideRail modifies a workspace (rename, pin, labels, archive) only when you explicitly trigger that action.
+- Groups, project order, colors, icons, display preferences, and manual workspace and pinned orders are saved in host-scoped plugin settings on the Paseo daemon and shared across connected devices. Device filters and collapse states are stored per device.
+- SideRail makes no requests to external services; clicking a pull request link opens it in your browser.
+- On desktop, holding the modifier key while keyboard focus is inside a built-in Electron browser webpage does not light up the `1`–`9` row badges because modifier-only keydowns stay inside that webpage process; pressing `Cmd+1`–`9` directly still jumps to the matching workspace.

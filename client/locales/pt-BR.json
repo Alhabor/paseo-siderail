@@ -1,6 +1,6 @@
 {
   "view": {
-    "title": "Sidebar+",
+    "title": "SideRail",
     "description": "Projetos e espaços de trabalho, organizados do seu jeito"
   },
   "header": {
@@ -236,7 +236,7 @@
     "newWorkspaces": "Espaços novos",
     "openTopWorkspace": "Abrir o primeiro espaço",
     "projectIcons": "Ícones de projeto",
-    "sidebarPlus": "Sidebar+",
+    "siderail": "SideRail",
     "paseo": "Paseo",
     "checks": "Verificações",
     "rowTitle": "Título da linha",

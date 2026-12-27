@@ -4,10 +4,10 @@
   },
   "scripts": {
     "typecheck": { "command": "npm run typecheck" },
-    "plugin-install": { "command": "paseo plugin install \"$PWD\" --id sidebar-plus" },
-    "plugin-reload": { "command": "paseo plugin reload sidebar-plus" },
+    "plugin-install": { "command": "paseo plugin install \"$PWD\" --id siderail" },
+    "plugin-reload": { "command": "paseo plugin reload siderail" },
     "plugin-status": { "command": "paseo plugin ls" },
-    "plugin-logs": { "command": "paseo plugin logs sidebar-plus" }
+    "plugin-logs": { "command": "paseo plugin logs siderail" }
   },
   "metadataGeneration": {
     "title": {
@@ -17,10 +17,10 @@
       "instructions": "Use <type>/<short-desc> in kebab-case, where type is feat, fix, refactor, docs, or chore. Base new task branches on main."
     },
     "commitMessage": {
-      "instructions": "Use Conventional Commits with a scope (for example feat(sidebar): ...). Never mention other Paseo plugins."
+      "instructions": "Use Conventional Commits with a scope (for example feat(sidebar): ...)."
     },
     "pullRequest": {
-      "instructions": "Target main. Lead with a one-paragraph summary, then a Test plan section listing typecheck and in-app checks. Never mention other Paseo plugins."
+      "instructions": "Target main. Lead with a one-paragraph summary, then a Test plan section listing typecheck and in-app checks."
     }
   }
 }
