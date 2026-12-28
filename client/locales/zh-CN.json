@@ -271,7 +271,8 @@
     "on": "开启",
     "shortcutBadges": "快捷键角标",
     "badgeHold": "按住",
-    "badgeAlways": "常驻"
+    "badgeAlways": "常驻",
+    "animations": "动画效果"
   },
   "bulkArchive": {
     "title": "归档 {{name}} 中的工作区",

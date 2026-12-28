@@ -1,7 +1,8 @@
 import type { PluginTheme } from "@getpaseo/plugin";
-import { type ReactNode, useMemo, useRef, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import {
   Animated,
+  Easing,
   type LayoutChangeEvent,
   type NativeScrollEvent,
   type NativeSyntheticEvent,
@@ -12,7 +13,8 @@ import {
   View,
   type ViewStyle,
 } from "react-native";
-import { swallowNextClick } from "./web";
+import { useMotionEnabled } from "./motion";
+import { WEB_DRAG_SHADOW, swallowNextClick } from "./web";
 
 // This plugin typechecks without the DOM library. Declare only what this module uses.
 interface DomNode {
@@ -589,24 +591,176 @@ export function DragBlock({
   theme: PluginTheme;
   children: ReactNode;
 }) {
+  const motion = useMotionEnabled();
+  const scale = useRef(new Animated.Value(1)).current;
+
+  useEffect(() => {
+    const target = lifted ? 1.016 : 1;
+    if (!motion) {
+      scale.stopAnimation();
+      scale.setValue(target);
+      return;
+    }
+    const anim = Animated.spring(scale, {
+      toValue: target,
+      stiffness: 420,
+      damping: 28,
+      mass: 0.7,
+      // Matches `drag.translate` (JS-driven via setValue) so iOS/Android never mix drivers on one transform.
+      useNativeDriver: false,
+    });
+    anim.start();
+    return () => anim.stop();
+  }, [lifted, motion, scale]);
+
   return (
     <Animated.View
       onLayout={onLayout}
       style={
         lifted
-          ? {
-              zIndex: 10,
-              opacity: 0.9,
-              borderRadius: 6,
-              backgroundColor: theme.colors.surface1,
-              transform: [{ translateY: drag.translate }],
-            }
+          ? [
+              {
+                zIndex: 10,
+                opacity: 0.96,
+                borderRadius: 8,
+                borderWidth: 1,
+                borderColor: theme.colors.border,
+                backgroundColor: theme.colors.surface1,
+                shadowColor: "#000000",
+                shadowOpacity: 0.24,
+                shadowRadius: 10,
+                shadowOffset: { width: 0, height: 6 },
+                elevation: 6,
+                transform: [{ translateY: drag.translate }, { scale }],
+              },
+              WEB_DRAG_SHADOW,
+            ]
           : raised
             ? { zIndex: 10 }
             : undefined
       }
     >
       {children}
+    </Animated.View>
+  );
+}
+
+/** Gliding insertion line with a left anchor bead for reorder drops. */
+function PositionDropRail({ y, color }: { y: number; color: string }) {
+  const motion = useMotionEnabled();
+  const topAnim = useRef(new Animated.Value(y)).current;
+  const opacity = useRef(new Animated.Value(motion ? 0 : 1)).current;
+  const initialized = useRef(false);
+
+  useEffect(() => {
+    if (!initialized.current) {
+      initialized.current = true;
+      topAnim.setValue(y);
+      if (motion) {
+        Animated.timing(opacity, {
+          toValue: 1,
+          duration: 110,
+          easing: Easing.out(Easing.cubic),
+          useNativeDriver: false,
+        }).start();
+      }
+      return;
+    }
+    if (!motion) {
+      topAnim.stopAnimation();
+      topAnim.setValue(y);
+      return;
+    }
+    const anim = Animated.spring(topAnim, {
+      toValue: y,
+      stiffness: 460,
+      damping: 34,
+      mass: 0.65,
+      useNativeDriver: false,
+    });
+    anim.start();
+    return () => anim.stop();
+  }, [y, motion, topAnim, opacity]);
+
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={{
+        position: "absolute",
+        top: Animated.subtract(topAnim, 3),
+        left: 6,
+        right: 8,
+        height: 6,
+        flexDirection: "row",
+        alignItems: "center",
+        opacity,
+      }}
+    >
+      <View
+        style={{
+          width: 6,
+          height: 6,
+          borderRadius: 3,
+          backgroundColor: color,
+        }}
+      />
+      <View
+        style={{
+          flex: 1,
+          height: 2,
+          borderRadius: 1,
+          backgroundColor: color,
+        }}
+      />
+    </Animated.View>
+  );
+}
+
+/** Smoothly fading group highlight frame when dropping a project into a group. */
+function GroupDropHighlight({
+  y,
+  height,
+  color,
+}: {
+  y: number;
+  height: number;
+  color: string;
+}) {
+  const motion = useMotionEnabled();
+  const opacity = useRef(new Animated.Value(motion ? 0 : 1)).current;
+
+  useEffect(() => {
+    if (!motion) {
+      opacity.setValue(1);
+      return;
+    }
+    const anim = Animated.timing(opacity, {
+      toValue: 1,
+      duration: 120,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: !IS_WEB,
+    });
+    anim.start();
+    return () => anim.stop();
+  }, [motion, opacity]);
+
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={{
+        position: "absolute",
+        top: y,
+        height,
+        left: 4,
+        right: 4,
+        borderRadius: 8,
+        borderWidth: 1.5,
+        borderColor: color,
+        overflow: "hidden",
+        opacity,
+      }}
+    >
+      <View style={{ flex: 1, backgroundColor: color, opacity: 0.12 }} />
     </Animated.View>
   );
 }
@@ -627,40 +781,10 @@ export function DropIndicator({ drag, theme }: { drag: DragController; theme: Pl
               ? drag.projectInsertionY(target.index, dragging)
               : drag.pinnedInsertionY(target.index, dragging.key);
     if (y === null) return null;
-    return (
-      <View
-        pointerEvents="none"
-        style={{
-          position: "absolute",
-          top: y - 1,
-          left: 8,
-          right: 8,
-          height: 2,
-          borderRadius: 1,
-          backgroundColor: theme.colors.accent,
-        }}
-      />
-    );
+    return <PositionDropRail y={y} color={theme.colors.accent} />;
   }
   if (target.kind !== "group") return null;
   const bounds = drag.dropBounds(target.groupId);
   if (!bounds) return null;
-  return (
-    <View
-      pointerEvents="none"
-      style={{
-        position: "absolute",
-        top: bounds.y,
-        height: bounds.height,
-        left: 4,
-        right: 4,
-        borderRadius: 6,
-        borderWidth: 1,
-        borderColor: theme.colors.accent,
-        overflow: "hidden",
-      }}
-    >
-      <View style={{ flex: 1, backgroundColor: theme.colors.accent, opacity: 0.1 }} />
-    </View>
-  );
+  return <GroupDropHighlight y={bounds.y} height={bounds.height} color={theme.colors.accent} />;
 }

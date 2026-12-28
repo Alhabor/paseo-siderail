@@ -21,7 +21,7 @@ While SideRail is the active sidebar view, workspace jump shortcuts follow SideR
 ## Organize and display
 
 - **Groups and subgroups:** Group projects up to one subgroup level deep with custom colors, Lucide icons, or emoji.
-- **Active left rail:** A subtle accent rail marks the active workspace row in both Dark and Light Paseo themes.
+- **Active left rail and motion:** A subtle 3px accent rail marks the active workspace row in both Dark and Light Paseo themes. Collapsing or expanding groups, subgroups, projects, pinned rows, status/label sections, and subagent lists animates smoothly with rotating chevrons, alongside lifted drag elevation, a gliding reorder insertion rail, keycap pop-in, and hover polish. Toggle **Display preferences > Animations** off at any time; OS `prefers-reduced-motion` is respected automatically.
 - **Drag to arrange:** Reorder groups, subgroups, projects, pinned rows, and workspaces in Manual order (long-press on touch screens).
 - **Collapse and caps:** Collapsed groups and projects show counts and urgent status dots. Optional per-section row and age caps fold older workspaces behind a Show more row while keeping active workspaces and search matches visible.
 - **Grouping and sorting:** Group by project, status, or label; sort by name, last activity, creation date, or manual order.

@@ -271,7 +271,8 @@
     "on": "オン",
     "shortcutBadges": "ショートカットバッジ",
     "badgeHold": "長押し",
-    "badgeAlways": "常に表示"
+    "badgeAlways": "常に表示",
+    "animations": "アニメーション"
   },
   "bulkArchive": {
     "title": "{{name}} のワークスペースをアーカイブ",

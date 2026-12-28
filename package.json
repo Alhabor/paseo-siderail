@@ -1,6 +1,6 @@
 {
   "name": "paseo-siderail",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Grouped project sidebar with subgroups, workspace status, PR and check details, and cross-platform keyboard jumps with keycap badges.",
   "keywords": [
     "paseo",

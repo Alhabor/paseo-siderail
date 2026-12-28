@@ -8,8 +8,10 @@ import { GROUP_COLORS, type Group, type GroupColor, type GroupIcon } from "../sh
 import { type GroupDraft, useGroups } from "./groups";
 import { CountColumn } from "./count-chip";
 import { LIST_INSET } from "../shared/display-settings";
+import { AnimatedChevron } from "./motion";
 import { UrgentDot } from "./urgent-status";
 import { useT } from "./i18n";
+import { WEB_ROW_TRANSITION } from "./web";
 
 /**
  * Display colors for named group colors, matching the Tailwind-named palette Paseo uses for labels.
@@ -576,17 +578,21 @@ export function GroupHeader({
       onHoverOut={() => setHovered(false)}
       onPress={onToggle}
       {...pressProps}
-      style={{
-        flexDirection: "row",
-        alignItems: "center",
-        gap: 6,
-        paddingLeft: LIST_INSET,
-        paddingRight: 8,
-        paddingTop: tight ? 4 : 16,
-        paddingBottom: 4,
-      }}
+      style={[
+        {
+          flexDirection: "row",
+          alignItems: "center",
+          gap: 6,
+          paddingLeft: LIST_INSET,
+          paddingRight: 8,
+          paddingTop: tight ? 4 : 16,
+          paddingBottom: 4,
+          backgroundColor: hovered ? theme.colors.surface1 : "transparent",
+        },
+        WEB_ROW_TRANSITION,
+      ]}
     >
-      <Icon name={collapsed ? "ChevronRight" : "ChevronDown"} color={theme.colors.foregroundMuted} size={fontSize} />
+      <AnimatedChevron collapsed={collapsed} color={theme.colors.foregroundMuted} size={fontSize} />
       {group.icon ? (
         <GroupIconView icon={group.icon} color={color} size={fontSize + 1} />
       ) : group.color ? (

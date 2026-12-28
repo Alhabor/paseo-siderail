@@ -283,7 +283,8 @@
     "on": "Вкл.",
     "shortcutBadges": "Значки клавиш",
     "badgeHold": "Удержание",
-    "badgeAlways": "Всегда"
+    "badgeAlways": "Всегда",
+    "animations": "Анимации"
   },
   "bulkArchive": {
     "title": "Архивировать рабочие пространства в {{name}}",

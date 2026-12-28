@@ -26,7 +26,7 @@ SideRail is derived from [`finly/paseo-sidebar-plus`](https://github.com/finly/p
 - **Visible-order keyboard navigation** — `⌘1`–`⌘9` and `⌘[` / `⌘]` follow SideRail's exact visible order (Pinned rows, groups, one-level subgroups, status or label sections, collapsed states, section caps, search, and filters) instead of falling back to Paseo's hidden default list.
 - **Configurable `1`–`9` keycap badges (`Hold` / `Always` / `Off`)** — Peek at row numbers while holding `⌘`/`Ctrl`/`Alt`, keep subtle tabular keycaps always visible beside activity times, or hide them completely.
 - **Works across every device and terminal** — Native hardware-keyboard support on macOS, Windows, Linux, Web, iPadOS/iOS, and Android, with smart terminal focus handling so macOS terminals keep `⌘` jumps while Windows/Linux terminals keep `Ctrl` control sequences.
-- **Signature active left rail** — A crisp 3px accent rail highlights the active workspace in both Dark and Light Paseo themes.
+- **Signature active left rail & smooth motion** — A crisp 3px accent rail highlights the active workspace in both Dark and Light themes, paired with interruptible accordion expand/collapse animations, rotating chevrons, lifted drag shadows, a gliding drop-insertion rail, keycap pop-ins, and an **Animations** toggle (also respecting OS `prefers-reduced-motion`).
 - **Groups, subgroups & host-synced preferences** — Organize projects with colors, Lucide icons, or emoji, cap older rows behind *Show more*, bulk-archive finished work, and sync your layout across desktop and mobile through your Paseo host.
 
 ---

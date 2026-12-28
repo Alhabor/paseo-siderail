@@ -271,7 +271,8 @@
     "on": "Sim",
     "shortcutBadges": "Emblemas de atalhos",
     "badgeHold": "Segurar",
-    "badgeAlways": "Sempre"
+    "badgeAlways": "Sempre",
+    "animations": "Animações"
   },
   "bulkArchive": {
     "title": "Arquivar workspaces em {{name}}",

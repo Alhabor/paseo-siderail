@@ -271,7 +271,8 @@
     "on": "On",
     "shortcutBadges": "Shortcut badges",
     "badgeHold": "Hold",
-    "badgeAlways": "Always"
+    "badgeAlways": "Always",
+    "animations": "Animations"
   },
   "bulkArchive": {
     "title": "Archive workspaces in {{name}}",

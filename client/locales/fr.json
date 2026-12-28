@@ -271,7 +271,8 @@
     "on": "Oui",
     "shortcutBadges": "Badges de raccourcis",
     "badgeHold": "Maintenir",
-    "badgeAlways": "Toujours"
+    "badgeAlways": "Toujours",
+    "animations": "Animations"
   },
   "bulkArchive": {
     "title": "Archiver des espaces de travail dans {{name}}",

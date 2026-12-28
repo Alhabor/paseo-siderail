@@ -173,6 +173,8 @@ export const displaySettings = defineSettings({
     showRunningAgents: z.boolean().default(true),
     /** When to display 1–9 workspace jump badges on rows: while holding modifier, always, or off. */
     shortcutBadges: z.enum(SHORTCUT_BADGE_MODES).default("hold").catch("hold"),
+    /** Smooth animations for collapsing/expanding sections, active rail, badges, and drag-and-drop. */
+    animations: z.boolean().default(true),
     textSize: z.enum(TEXT_SIZES).default("default"),
     rowHeight: z.enum(ROW_HEIGHTS).default("default"),
     indentation: z.enum(INDENTATIONS).default("small"),

@@ -295,7 +295,8 @@
     "on": "تشغيل",
     "shortcutBadges": "شارات الاختصارات",
     "badgeHold": "عند الضغط",
-    "badgeAlways": "دائمًا"
+    "badgeAlways": "دائمًا",
+    "animations": "الحركات"
   },
   "bulkArchive": {
     "title": "أرشفة مساحات العمل في {{name}}",

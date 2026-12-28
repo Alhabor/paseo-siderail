@@ -55,6 +55,7 @@ import { WorkspaceActionsModal } from "./workspace-actions";
 import { WorkspaceDescriptorFeed } from "./workspace-descriptors";
 import { closeAgentLists } from "./workspace-agents";
 import { WorkspaceRow } from "./workspace-row";
+import { AnimatedChevron, CollapsibleBody, MotionProvider } from "./motion";
 import { useSidebarShortcuts } from "./shortcuts";
 import { SearchBox } from "./search-box";
 import { type JumpTracker, JumpPills, useJumpToRow } from "./jump-to-active";
@@ -62,7 +63,7 @@ import { useSectionReveal } from "./reveal";
 import { useWorkspaceActivity } from "./workspace-activity";
 import { useMinuteNow } from "./snapshot-fields";
 import { type CappedSection, capSectionItems, cutoffOf } from "../shared/section-cap";
-import { stickyStyle, useSurfaceBehind } from "./web";
+import { WEB_ROW_TRANSITION, stickyStyle, useSurfaceBehind } from "./web";
 
 const DEFAULT_SETTINGS: DisplaySettings = displaySettings.schema.parse({});
 
@@ -286,7 +287,7 @@ function ProjectHeader({
       ? t("a11y.openTopWorkspaceIn", { name: title })
       : t(collapsed ? "a11y.expandProject" : "a11y.collapseProject", { name: title });
   const foldLabel = t(collapsed ? "a11y.expandProject" : "a11y.collapseProject", { name: title });
-  const chevron = <Icon name={collapsed ? "ChevronRight" : "ChevronDown"} color={theme.colors.foregroundMuted} size={fontSize} />;
+  const chevron = <AnimatedChevron collapsed={collapsed} color={theme.colors.foregroundMuted} size={fontSize} />;
   /** Everything after the chevron: mark, title, host tag, status dot, count, and the row's own buttons. */
   const heading = (
     <>
@@ -386,7 +387,10 @@ function ProjectHeader({
         onHoverOut={() => setHovered(false)}
         onPress={onToggle}
         {...pressProps}
-        style={{ ...rowStyle, ...padY }}
+        style={[
+          { ...rowStyle, ...padY, backgroundColor: hovered ? theme.colors.surface1 : "transparent" },
+          WEB_ROW_TRANSITION,
+        ]}
       >
         {chevron}
         {heading}
@@ -395,7 +399,12 @@ function ProjectHeader({
   // One click opens the top workspace, so folding needs its own control. The chevron is a sibling of
   // the title rather than a child, or a screen reader reads the row as one element and folds nothing.
   return (
-    <View style={{ ...rowStyle, alignItems: "stretch" }}>
+    <View
+      style={[
+        { ...rowStyle, alignItems: "stretch", backgroundColor: hovered ? theme.colors.surface1 : "transparent" },
+        WEB_ROW_TRANSITION,
+      ]}
+    >
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={foldLabel}
@@ -537,17 +546,21 @@ function PinnedHeader({
       onHoverIn={() => setHovered(true)}
       onHoverOut={() => setHovered(false)}
       onPress={onToggle}
-      style={{
-        flexDirection: "row",
-        alignItems: "center",
-        gap: HEADING_GAP,
-        paddingLeft: HEADING_INSET,
-        paddingRight: 8,
-        paddingTop: 8,
-        paddingBottom: 4,
-      }}
+      style={[
+        {
+          flexDirection: "row",
+          alignItems: "center",
+          gap: HEADING_GAP,
+          paddingLeft: HEADING_INSET,
+          paddingRight: 8,
+          paddingTop: 8,
+          paddingBottom: 4,
+          backgroundColor: hovered ? theme.colors.surface1 : "transparent",
+        },
+        WEB_ROW_TRANSITION,
+      ]}
     >
-      <Icon name={collapsed ? "ChevronRight" : "ChevronDown"} color={theme.colors.foregroundMuted} size={fontSize} />
+      <AnimatedChevron collapsed={collapsed} color={theme.colors.foregroundMuted} size={fontSize} />
       <HeadingMark appearance={appearance} theme={theme} fontSize={fontSize} />
       <Text
         numberOfLines={1}
@@ -598,24 +611,31 @@ function SectionHeader({
   lineHeight: number;
 }) {
   const t = useT();
+  const [hovered, setHovered] = useState(false);
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={t(collapsed ? "a11y.expandSection" : "a11y.collapseSection", { name: title })}
       accessibilityState={{ expanded: !collapsed }}
+      onHoverIn={() => setHovered(true)}
+      onHoverOut={() => setHovered(false)}
       onPress={onToggle}
-      style={{
-        flexDirection: "row",
-        alignItems: "center",
-        gap: HEADING_GAP,
-        paddingLeft: HEADING_INSET,
-        // Leaves the ⋯ column of other headings empty, so counts line up with group and Pinned counts.
-        paddingRight: 8 + HEADING_BUTTON + 2,
-        paddingTop: 8,
-        paddingBottom: 4,
-      }}
+      style={[
+        {
+          flexDirection: "row",
+          alignItems: "center",
+          gap: HEADING_GAP,
+          paddingLeft: HEADING_INSET,
+          // Leaves the ⋯ column of other headings empty, so counts line up with group and Pinned counts.
+          paddingRight: 8 + HEADING_BUTTON + 2,
+          paddingTop: 8,
+          paddingBottom: 4,
+          backgroundColor: hovered ? theme.colors.surface1 : "transparent",
+        },
+        WEB_ROW_TRANSITION,
+      ]}
     >
-      <Icon name={collapsed ? "ChevronRight" : "ChevronDown"} color={theme.colors.foregroundMuted} size={fontSize} />
+      <AnimatedChevron collapsed={collapsed} color={theme.colors.foregroundMuted} size={fontSize} />
       {indicator === "waiting" ? (
         <Icon name="CircleDashed" color={indicatorColor(theme, indicator)} size={fontSize} />
       ) : indicator ? (
@@ -1285,53 +1305,55 @@ export function SideRailView({ active, layout, navigation, theme }: PluginSideba
         lineHeight={metrics.primaryLineHeight}
       />
     );
-    const body = collapsed ? null : project.items.length === 0 ? (
-      projectRef ? (
-        <NewWorkspaceRow onPress={() => navigation.openProject(projectRef)} theme={theme} metrics={metrics} />
-      ) : null
-    ) : (
-      <>
-        {capped.items.map((reference) => {
-          const row = (
-            <WorkspaceRow
-              key={reference.key}
-              reference={reference}
-              active={active.workspace?.key === reference.key}
-              activeAgentKey={active.agent?.key ?? null}
-              navigation={navigation}
-              theme={theme}
-              settings={settings}
-              shortcutIndex={shortcutIndexByKey.get(reference.key) ?? null}
-              shortcutBadgeAlways={shortcutBadgeAlways}
-              pressProps={rowDrag ? pressProps : undefined}
-              onMenu={setMenuFor}
-            />
-          );
-          const tracked = {
-            active: activeSpot?.kind === "project" && activeSpot.projectKey === key && reference.key === activeKey,
-            latest: latestSpot?.kind === "project" && latestSpot.projectKey === key && reference.key === latestKey,
-          };
-          if (!rowDrag) return trackRow(row, reference.key, tracked);
-          const rowItem: DragItem = { kind: "workspace", key: reference.key, projectKey: key, groupId };
-          return (
-            <DragBlock
-              key={reference.key}
-              drag={drag}
-              lifted={drag.isDragging(rowItem)}
-              onLayout={drag.onWorkspaceLayout(reference.key)}
-              theme={theme}
-            >
-              <DragHandle drag={drag} item={rowItem}>
-                {trackRow(row, reference.key, tracked)}
-              </DragHandle>
-            </DragBlock>
-          );
-        })}
-        {capped.hidden > 0 ? (
-          <ShowMoreRow count={capped.hidden} onPress={() => reveal.revealSection(key)} theme={theme} metrics={metrics} />
-        ) : null}
-      </>
-    );
+    const bodyContent =
+      project.items.length === 0 ? (
+        projectRef ? (
+          <NewWorkspaceRow onPress={() => navigation.openProject(projectRef)} theme={theme} metrics={metrics} />
+        ) : null
+      ) : (
+        <>
+          {capped.items.map((reference) => {
+            const row = (
+              <WorkspaceRow
+                key={reference.key}
+                reference={reference}
+                active={active.workspace?.key === reference.key}
+                activeAgentKey={active.agent?.key ?? null}
+                navigation={navigation}
+                theme={theme}
+                settings={settings}
+                shortcutIndex={shortcutIndexByKey.get(reference.key) ?? null}
+                shortcutBadgeAlways={shortcutBadgeAlways}
+                pressProps={rowDrag ? pressProps : undefined}
+                onMenu={setMenuFor}
+              />
+            );
+            const tracked = {
+              active: activeSpot?.kind === "project" && activeSpot.projectKey === key && reference.key === activeKey,
+              latest: latestSpot?.kind === "project" && latestSpot.projectKey === key && reference.key === latestKey,
+            };
+            if (!rowDrag) return trackRow(row, reference.key, tracked);
+            const rowItem: DragItem = { kind: "workspace", key: reference.key, projectKey: key, groupId };
+            return (
+              <DragBlock
+                key={reference.key}
+                drag={drag}
+                lifted={drag.isDragging(rowItem)}
+                onLayout={drag.onWorkspaceLayout(reference.key)}
+                theme={theme}
+              >
+                <DragHandle drag={drag} item={rowItem}>
+                  {trackRow(row, reference.key, tracked)}
+                </DragHandle>
+              </DragBlock>
+            );
+          })}
+          {capped.hidden > 0 ? (
+            <ShowMoreRow count={capped.hidden} onPress={() => reveal.revealSection(key)} theme={theme} metrics={metrics} />
+          ) : null}
+        </>
+      );
+    const body = <CollapsibleBody collapsed={collapsed}>{bodyContent}</CollapsibleBody>;
     // Stuck headings sit at a different screen position than their measured layout slot, so drop
     // targets under them would be off. A drag turns sticking off for the whole list.
     const sticky = drag.dragging ? undefined : stickyStyle(groupId ? groupHeadingHeight : 0, surface, STICKY_PROJECT_Z);
@@ -1413,13 +1435,15 @@ export function SideRailView({ active, layout, navigation, theme }: PluginSideba
             lineHeight={metrics.primaryLineHeight}
           />
         </DragHandle>
-        {collapsed ? null : members.length > 0 ? (
-          <View onLayout={drag.onSubgroupBodyLayout(subgroup.id)} style={{ paddingLeft: nestIndent }}>
-            {members.map((project, memberIndex) => renderProject(project, memberIndex, subgroup.id, multiHost))}
-          </View>
-        ) : (
-          emptyGroup
-        )}
+        <CollapsibleBody
+          collapsed={collapsed}
+          onLayout={members.length > 0 ? drag.onSubgroupBodyLayout(subgroup.id) : undefined}
+          style={members.length > 0 ? { paddingLeft: nestIndent } : undefined}
+        >
+          {members.length > 0
+            ? members.map((project, memberIndex) => renderProject(project, memberIndex, subgroup.id, multiHost))
+            : emptyGroup}
+        </CollapsibleBody>
       </DragBlock>
     );
   };
@@ -1458,15 +1482,20 @@ export function SideRailView({ active, layout, navigation, theme }: PluginSideba
             lineHeight={metrics.primaryLineHeight}
           />
         </DragHandle>
-        {collapsed ? null : members.length > 0 || subgroups.length > 0 ? (
-          // Shift nested subgroups and projects so their chevron lines up with the group icon.
-          <View onLayout={drag.onGroupBodyLayout(group.id)} style={{ paddingLeft: nestIndent }}>
-            {subgroups.map((subgroup, index) => renderSubgroup(subgroup, group.id, index))}
-            {members.map((project, index) => renderProject(project, subgroups.length + index, group.id, multiHost))}
-          </View>
-        ) : (
-          emptyGroup
-        )}
+        <CollapsibleBody
+          collapsed={collapsed}
+          onLayout={members.length > 0 || subgroups.length > 0 ? drag.onGroupBodyLayout(group.id) : undefined}
+          style={members.length > 0 || subgroups.length > 0 ? { paddingLeft: nestIndent } : undefined}
+        >
+          {members.length > 0 || subgroups.length > 0 ? (
+            <>
+              {subgroups.map((subgroup, index) => renderSubgroup(subgroup, group.id, index))}
+              {members.map((project, index) => renderProject(project, subgroups.length + index, group.id, multiHost))}
+            </>
+          ) : (
+            emptyGroup
+          )}
+        </CollapsibleBody>
       </DragBlock>
     );
   });
@@ -1476,7 +1505,8 @@ export function SideRailView({ active, layout, navigation, theme }: PluginSideba
     ? (menuGroupParent ? membersOf(menuGroup.id) : allMembersOf(menuGroup.id)).map((project) => String(project.key))
     : [];
   return (
-    <WorkspaceDescriptorFeed hosts={hosts}>
+    <MotionProvider enabled={settings.animations}>
+      <WorkspaceDescriptorFeed hosts={hosts}>
       <View style={{ flex: 1 }}>
         <ViewOptionsHeader
           theme={theme}
@@ -1555,49 +1585,45 @@ export function SideRailView({ active, layout, navigation, theme }: PluginSideba
                     lineHeight={metrics.primaryLineHeight}
                   />
                 </View>
-                {pinnedCollapsed ? null : (
-                  <>
-                    <View onLayout={drag.onPinnedListLayout}>
-                      {pinned.map((reference) => {
-                        const item: DragItem = { kind: "pinned", key: reference.key };
-                        return (
-                          <DragBlock
-                            key={reference.key}
-                            drag={drag}
-                            lifted={drag.isDragging(item)}
-                            onLayout={drag.onPinnedLayout(reference.key)}
-                            theme={theme}
-                          >
-                            <DragHandle drag={drag} item={item}>
-                              {trackRow(
-                                <WorkspaceRow
-                                  reference={reference}
-                                  active={active.workspace?.key === reference.key}
-                                  activeAgentKey={active.agent?.key ?? null}
-                                  navigation={navigation}
-                                  theme={theme}
-                                  settings={settings}
-                                  pinned
-                                  // Lines up with the chevrons of projects nested under a group.
-                                  indent={HEADING_INSET + nestIndent}
-                                  shortcutIndex={shortcutIndexByKey.get(reference.key) ?? null}
-                                  shortcutBadgeAlways={shortcutBadgeAlways}
-                                  pressProps={pressProps}
-                                  onMenu={setMenuFor}
-                                />,
-                                reference.key,
-                                {
-                                  active: activeSpot?.kind === "pinned" && reference.key === activeKey,
-                                  latest: latestSpot?.kind === "pinned" && reference.key === latestKey,
-                                },
-                              )}
-                            </DragHandle>
-                          </DragBlock>
-                        );
-                      })}
-                    </View>
-                  </>
-                )}
+                <CollapsibleBody collapsed={pinnedCollapsed} onLayout={drag.onPinnedListLayout}>
+                  {pinned.map((reference) => {
+                    const item: DragItem = { kind: "pinned", key: reference.key };
+                    return (
+                      <DragBlock
+                        key={reference.key}
+                        drag={drag}
+                        lifted={drag.isDragging(item)}
+                        onLayout={drag.onPinnedLayout(reference.key)}
+                        theme={theme}
+                      >
+                        <DragHandle drag={drag} item={item}>
+                          {trackRow(
+                            <WorkspaceRow
+                              reference={reference}
+                              active={active.workspace?.key === reference.key}
+                              activeAgentKey={active.agent?.key ?? null}
+                              navigation={navigation}
+                              theme={theme}
+                              settings={settings}
+                              pinned
+                              // Lines up with the chevrons of projects nested under a group.
+                              indent={HEADING_INSET + nestIndent}
+                              shortcutIndex={shortcutIndexByKey.get(reference.key) ?? null}
+                              shortcutBadgeAlways={shortcutBadgeAlways}
+                              pressProps={pressProps}
+                              onMenu={setMenuFor}
+                            />,
+                            reference.key,
+                            {
+                              active: activeSpot?.kind === "pinned" && reference.key === activeKey,
+                              latest: latestSpot?.kind === "pinned" && reference.key === latestKey,
+                            },
+                          )}
+                        </DragHandle>
+                      </DragBlock>
+                    );
+                  })}
+                </CollapsibleBody>
               </View>
             ) : null}
             {sections}
@@ -1618,45 +1644,43 @@ export function SideRailView({ active, layout, navigation, theme }: PluginSideba
                       lineHeight={metrics.primaryLineHeight}
                     />
                   </View>
-                  {collapsed ? null : (
-                    <>
-                      {capped.visible.map((reference) =>
-                        trackRow(
-                          <WorkspaceRow
-                            key={reference.key}
-                            reference={reference}
-                            active={active.workspace?.key === reference.key}
-                            activeAgentKey={active.agent?.key ?? null}
-                            navigation={navigation}
-                            theme={theme}
-                            settings={settings}
-                            shortcutIndex={shortcutIndexByKey.get(reference.key) ?? null}
-                            shortcutBadgeAlways={shortcutBadgeAlways}
-                            onMenu={setMenuFor}
-                          />,
-                          reference.key,
-                          {
-                            active:
-                              activeSpot?.kind === "section" &&
-                              activeSpot.sectionKey === section.key &&
-                              reference.key === activeKey,
-                            latest:
-                              latestSpot?.kind === "section" &&
-                              latestSpot.sectionKey === section.key &&
-                              reference.key === latestKey,
-                          },
-                        ),
-                      )}
-                      {capped.hidden > 0 ? (
-                        <ShowMoreRow
-                          count={capped.hidden}
-                          onPress={() => reveal.revealSection(section.key)}
+                  <CollapsibleBody collapsed={collapsed}>
+                    {capped.visible.map((reference) =>
+                      trackRow(
+                        <WorkspaceRow
+                          key={reference.key}
+                          reference={reference}
+                          active={active.workspace?.key === reference.key}
+                          activeAgentKey={active.agent?.key ?? null}
+                          navigation={navigation}
                           theme={theme}
-                          metrics={metrics}
-                        />
-                      ) : null}
-                    </>
-                  )}
+                          settings={settings}
+                          shortcutIndex={shortcutIndexByKey.get(reference.key) ?? null}
+                          shortcutBadgeAlways={shortcutBadgeAlways}
+                          onMenu={setMenuFor}
+                        />,
+                        reference.key,
+                        {
+                          active:
+                            activeSpot?.kind === "section" &&
+                            activeSpot.sectionKey === section.key &&
+                            reference.key === activeKey,
+                          latest:
+                            latestSpot?.kind === "section" &&
+                            latestSpot.sectionKey === section.key &&
+                            reference.key === latestKey,
+                        },
+                      ),
+                    )}
+                    {capped.hidden > 0 ? (
+                      <ShowMoreRow
+                        count={capped.hidden}
+                        onPress={() => reveal.revealSection(section.key)}
+                        theme={theme}
+                        metrics={metrics}
+                      />
+                    ) : null}
+                  </CollapsibleBody>
                 </View>
               );
             })}
@@ -1821,6 +1845,7 @@ export function SideRailView({ active, layout, navigation, theme }: PluginSideba
         />
         <WorkspaceActionsModal reference={menuFor} onClose={() => setMenuFor(null)} theme={theme} />
       </View>
-    </WorkspaceDescriptorFeed>
+      </WorkspaceDescriptorFeed>
+    </MotionProvider>
   );
 }

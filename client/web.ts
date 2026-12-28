@@ -206,6 +206,49 @@ export function useBadgeModifierDown(): boolean {
   return useSyncExternalStore(subscribeBadgeModifier, readBadgeModifier, readBadgeModifier);
 }
 
+interface MediaQueryLike {
+  readonly matches: boolean;
+  addEventListener?(type: "change", listener: () => void): void;
+  removeEventListener?(type: "change", listener: () => void): void;
+}
+
+const reducedMotionQuery: MediaQueryLike | null = IS_WEB
+  ? ((globalThis as { matchMedia?: (query: string) => MediaQueryLike }).matchMedia?.(
+      "(prefers-reduced-motion: reduce)",
+    ) ?? null)
+  : null;
+
+function subscribeReducedMotion(listener: () => void): () => void {
+  if (!reducedMotionQuery?.addEventListener) return () => {};
+  reducedMotionQuery.addEventListener("change", listener);
+  return () => reducedMotionQuery.removeEventListener?.("change", listener);
+}
+
+function readReducedMotion(): boolean {
+  return Boolean(reducedMotionQuery?.matches);
+}
+
+/** True when the OS/browser asks for reduced motion. Always false on native (controlled by plugin setting). */
+export function useReducedMotion(): boolean {
+  return useSyncExternalStore(subscribeReducedMotion, readReducedMotion, readReducedMotion);
+}
+
+/** Smooth hover/background color transition on web and desktop; undefined on native. */
+export const WEB_ROW_TRANSITION: ViewStyle | undefined = IS_WEB
+  ? ({
+      transitionProperty: "background-color, opacity",
+      transitionDuration: "130ms",
+      transitionTimingFunction: "cubic-bezier(0.22, 1, 0.36, 1)",
+    } as unknown as ViewStyle)
+  : undefined;
+
+/** Soft elevated shadow for a lifted drag block on web and desktop; undefined on native. */
+export const WEB_DRAG_SHADOW: ViewStyle | undefined = IS_WEB
+  ? ({
+      boxShadow: "0 10px 26px rgba(0, 0, 0, 0.28), 0 2px 6px rgba(0, 0, 0, 0.16)",
+    } as unknown as ViewStyle)
+  : undefined;
+
 /** Web: run `onEscape` while `active`, so a popover or tooltip can be dismissed from the keyboard. */
 export function useEscapeKey(active: boolean, onEscape: () => void): void {
   useEffect(() => {

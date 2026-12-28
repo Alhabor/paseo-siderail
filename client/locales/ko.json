@@ -271,7 +271,8 @@
     "on": "켜기",
     "shortcutBadges": "단축키 배지",
     "badgeHold": "누른 동안",
-    "badgeAlways": "항상 표시"
+    "badgeAlways": "항상 표시",
+    "animations": "애니메이션"
   },
   "bulkArchive": {
     "title": "{{name}}의 워크스페이스 보관",

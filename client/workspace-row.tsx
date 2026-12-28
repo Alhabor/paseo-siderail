@@ -8,11 +8,13 @@ import { type DensityMetrics, type DisplaySettings, LIST_INSET, ROW_FIELDS, type
 import { CountChip } from "./count-chip";
 import { useT } from "./i18n";
 import { useLabelFieldValues } from "./label-fields";
+import { ActiveRail, CollapsibleBody, ShortcutKeycap } from "./motion";
 import { usePullRequestFieldValues } from "./pull-request-fields";
 import { useRunningAgentCount } from "./running-agents";
 import { useServiceFieldValues } from "./service-fields";
 import { STATUS_SLOT_SIZE, StatusIndicator } from "./status-indicator";
 import { lastActivityText, selectSnapshotFields, snapshotFieldText, useMinuteNow } from "./snapshot-fields";
+import { WEB_ROW_TRANSITION } from "./web";
 import { WorkspaceAgentList, setAgentListOpen, useAgentListOpen } from "./workspace-agents";
 
 type Navigation = PluginSidebarViewProps["navigation"];
@@ -211,33 +213,26 @@ export const WorkspaceRow = memo(function WorkspaceRow({
       onHoverIn={() => setHovered(true)}
       onHoverOut={() => setHovered(false)}
       {...pressProps}
-      style={{
-        position: "relative",
-        minHeight: metrics.rowMinHeight,
-        paddingVertical: metrics.rowPaddingVertical,
-        paddingRight: PADDING,
-        paddingLeft,
-        justifyContent: "center",
-        gap: metrics.lineGap,
-        backgroundColor: active ? theme.colors.surface2 : "transparent",
-        opacity: archiving ? 0.6 : 1,
-      }}
+      style={[
+        {
+          position: "relative",
+          minHeight: metrics.rowMinHeight,
+          paddingVertical: metrics.rowPaddingVertical,
+          paddingRight: PADDING,
+          paddingLeft,
+          justifyContent: "center",
+          gap: metrics.lineGap,
+          backgroundColor: active
+            ? theme.colors.surface2
+            : hovered && !archiving
+              ? theme.colors.surface1
+              : "transparent",
+          opacity: archiving ? 0.6 : 1,
+        },
+        WEB_ROW_TRANSITION,
+      ]}
     >
-      {active ? (
-        <View
-          pointerEvents="none"
-          style={{
-            position: "absolute",
-            left: 0,
-            top: 4,
-            bottom: 4,
-            width: 3,
-            borderTopRightRadius: 3,
-            borderBottomRightRadius: 3,
-            backgroundColor: theme.colors.accent,
-          }}
-        />
-      ) : null}
+      <ActiveRail active={active} color={theme.colors.accent} />
       <View style={{ flexDirection: "row", alignItems: "center", gap: DOT_GAP }}>
         {archiving ? (
           <View style={{ width: STATUS_SLOT_SIZE, height: metrics.primaryLineHeight, alignItems: "center", justifyContent: "center" }}>
@@ -296,33 +291,7 @@ export const WorkspaceRow = memo(function WorkspaceRow({
               </Text>
             ) : null}
             {shortcutIndex != null ? (
-              <View
-                style={{
-                  minWidth: 19,
-                  height: 18,
-                  paddingHorizontal: 4,
-                  borderRadius: 4,
-                  borderWidth: 1,
-                  borderBottomWidth: 1.5,
-                  borderColor: active ? theme.colors.accent : theme.colors.border,
-                  backgroundColor: theme.colors.surface1,
-                  alignItems: "center",
-                  justifyContent: "center",
-                  flexShrink: 0,
-                }}
-              >
-                <Text
-                  style={{
-                    color: active ? theme.colors.accent : theme.colors.foregroundMuted,
-                    fontSize: 10.5,
-                    lineHeight: 13,
-                    fontWeight: "600",
-                    fontVariant: ["tabular-nums"],
-                  }}
-                >
-                  {shortcutIndex}
-                </Text>
-              </View>
+              <ShortcutKeycap index={shortcutIndex} active={active} theme={theme} />
             ) : null}
           </>
         )}
@@ -360,7 +329,7 @@ export const WorkspaceRow = memo(function WorkspaceRow({
   return (
     <View>
       {row}
-      {listOpen && runningAgents > 0 ? (
+      <CollapsibleBody collapsed={!(listOpen && runningAgents > 0)}>
         <WorkspaceAgentList
           reference={reference}
           navigation={navigation}
@@ -369,7 +338,7 @@ export const WorkspaceRow = memo(function WorkspaceRow({
           metrics={metrics}
           inset={paddingLeft + STATUS_SLOT_SIZE + DOT_GAP}
         />
-      ) : null}
+      </CollapsibleBody>
     </View>
   );
 });

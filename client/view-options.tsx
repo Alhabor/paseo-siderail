@@ -1139,6 +1139,13 @@ export function ViewOptionsHeader({
                 />
               </OptionRow>
               <SwitchRow
+                label={t("options.animations")}
+                value={settings.animations}
+                onChange={(value) => void setOption("animations", value)}
+                disabled={disabled}
+                theme={theme}
+              />
+              <SwitchRow
                 label={t("options.collapseByDefault")}
                 value={collapseByDefault}
                 onChange={onCollapseByDefaultChange}
